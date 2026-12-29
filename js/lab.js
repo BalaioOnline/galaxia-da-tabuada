@@ -1,0 +1,27 @@
+// Laboratório espacial: exploração livre, sem pontos, vilões nem relógio. Tudo o que aparece no desenho também está escrito e pode ser ouvido.
+const LB={a:3,b:4,corte:0,modo:'fileiras',ref:null},LMAX=12;
+const LMODOS=[['fileiras','Fileiras'],['soma','Soma repetida'],['reta','Reta numérica'],['divisao','Divisão'],['iguais','Contas equivalentes'],['comparar','Comparar']];
+const multiplos=(n,b)=>Array.from({length:n},(_,i)=>(i+1)*b);
+function reta(a,b){const t=a*b,W=Math.max(320,Math.min(1000,t*16+60)),e=(W-50)/t,x=n=>25+n*e;return`<svg class="reta" viewBox="0 0 ${W} 120" aria-hidden="true"><path d="M15 86H${W-10}" stroke="#fff" stroke-width="4" stroke-linecap="round"/>${Array.from({length:a+1},(_,i)=>`<path d="M${x(i*b)} 76V96" stroke="#fff" stroke-width="4"/>${a<9||i%2===a%2?`<text x="${x(i*b)}" y="115" text-anchor="middle" font-size="18" font-weight="800" fill="#fff">${i*b}</text>`:''}${i?`<path d="M${x((i-1)*b)} 74Q${x((i-.5)*b)} ${Math.max(4,56-b*e*.5)} ${x(i*b)} 74" fill="none" stroke="${i%2?'#ffd54a':'#42d9ff'}" stroke-width="5"/>`:''}`).join('')}</svg>`}
+// Devolve o texto que descreve a tela. É o mesmo para quem vê e para quem ouve.
+function textoLab(){const{a,b,corte:c,modo:m,ref}=LB,t=a*b;
+  if(m==='fileiras')return c?`${grupos(c)} de ${b} e mais ${grupos(a-c)} de ${b}. ${c} × ${b} + ${a-c} × ${b} = ${c*b} + ${(a-c)*b} = ${t}.`:`${grupos(a)} de ${b}. ${a} × ${b} = ${t}.`;
+  if(m==='soma')return a===1?`Só um grupo de ${b}. 1 × ${b} = ${b}.`:`${Array(a).fill(b).join(' + ')} = ${t}. É o mesmo que ${a} × ${b}.`;
+  if(m==='reta')return`${a===1?'1 salto':a+' saltos'} de ${b}, a partir do zero: ${multiplos(a,b).join(', ')}.`;
+  if(m==='divisao')return`${t} foguetes em ${grupos(a)} iguais: ${b} em cada. ${t} ÷ ${a} = ${b}. E ${t} foguetes em grupos de ${b} formam ${grupos(a)}. ${t} ÷ ${b} = ${a}.`;
+  if(m==='iguais'){const l=iguaisA(a,b);return l.length?`Também ${l.length>1?'dão':'dá'} ${t}: ${l.map(([x,y])=>`${x} × ${y}`).join(', ')}.`:`Até ${LMAX} grupos de ${LMAX}, só ${a} × ${b} dá ${t}.`}
+  if(!ref)return`Guarde ${a} × ${b}, mude os grupos e veja quem tem mais foguetes.`;const r=ref[0]*ref[1],d=Math.abs(r-t);return`${ref[0]} × ${ref[1]} = ${r}. ${a} × ${b} = ${t}. ${d?`${r>t?`${ref[0]} × ${ref[1]}`:`${a} × ${b}`} tem ${d} a mais.`:'Os dois têm a mesma quantidade!'}`}
+const iguaisA=(a,b)=>{const l=[];for(let x=1;x<=LMAX;x++){const y=a*b/x;if(Number.isInteger(y)&&y<=LMAX&&!(x===a&&y===b))l.push([x,y])}return l};
+const tamF=(a,b,k=1)=>Math.max(12,Math.min(44,Math.floor(Math.min(($('labdes').clientWidth-40)/k/b,(innerWidth<681?230:330)/(a+.5)))));
+function desenhoLab(){const{a,b,corte:c,modo:m,ref}=LB;if(m==='reta')return reta(a,b);if(m==='divisao')return`<div class="caixas">${Array.from({length:a},()=>`<div>${ic('cn',Math.min(28,tamF(3,b*Math.min(a,3)))).repeat(b)}</div>`).join('')}</div>`;
+  if(m==='comparar'&&ref){const z=Math.min(tamF(Math.max(a,ref[0]),Math.max(b,ref[1]),2),30);return`<div class="lado"><div>${frota(...ref,0,z)}<b>${ref[0]} × ${ref[1]}</b></div><div>${frota(a,b,0,z)}<b>${a} × ${b}</b></div></div>`}return frota(a,b,m==='fileiras'?c:0,tamF(a,b))}
+function lab(diz){const{a,b,corte:c,modo:m,ref}=LB;$('labt').textContent=`${a} × ${b}`;$('labdes').innerHTML=desenhoLab();$('labtx').textContent=textoLab();
+  const B=(x,t,off,extra='')=>`<button type="button" data-l="${x}" ${off?'disabled':''} ${extra}>${t}</button>`;
+  $('labv').innerHTML=LMODOS.map(([k,t])=>B('m-'+k,t,false,`aria-pressed="${m===k}"`)).join('');
+  $('labc').innerHTML=B('a+','Mais um grupo',a>=LMAX)+B('a-','Menos um grupo',a<2)+B('b+','Mais um em cada grupo',b>=LMAX)+B('b-','Menos um em cada grupo',b<2)+B('gira','Girar',a===b)+B('dobro','Dobrar os grupos',a*2>LMAX)+B('meio','Metade dos grupos',a%2);
+  $('labe').innerHTML=(m==='fileiras'?B('corta',c?'Mudar a separação':'Separar em duas partes',a<2)+(c?B('junta','Juntar tudo'):''):m==='iguais'?iguaisA(a,b).map(([x,y])=>B(`ir-${x}-${y}`,`Ver ${x} × ${y}`)).join(''):m==='comparar'?B('guarda',ref?`Guardar ${a} × ${b} no lugar`:`Guardar ${a} × ${b}`)+(ref?B('troca','Trocar de lado'):''):'')+B('ouve',m==='reta'?'Ouvir os saltos':'Ouvir os grupos')+B('le','Ler a explicação');if(diz)falar(diz)}
+$('lab').onclick=e=>{const x=e.target.closest('[data-l]')?.dataset.l;if(!x)return;const{a,b}=LB;let d='';
+  if(x==='ouve'){if(LB.a*LB.b>40){falar(`São ${grupos(a)} com ${b} em cada. Pense em pular de ${b} em ${b}: ${multiplos(3,b).join(', ')}.`);return}toca(()=>LB.modo==='reta'?tocaReta(a,A.vel):tocaGrupos(a,b,A.vel,LB.modo==='fileiras'?LB.corte:0));return}if(x==='le'){falar(textoLab());return}
+  if(x==='a+')LB.a++;if(x==='a-')LB.a--;if(x==='b+')LB.b++;if(x==='b-')LB.b--;if(x==='gira'){[LB.a,LB.b]=[b,a];d=`Girou! ${a} × ${b} e ${b} × ${a} têm o mesmo total. `}if(x==='dobro'){LB.a=a*2;d=`O dobro dos grupos: o total dobrou, de ${a*b} para ${a*b*2}. `}if(x==='meio'){LB.a=a/2;d=`Metade dos grupos: o total caiu pela metade, de ${a*b} para ${a*b/2}. `}
+  if(x==='corta')LB.corte=LB.corte?LB.corte%(a-1)+1:Math.ceil(a/2);if(x==='junta')LB.corte=0;if(x==='guarda')LB.ref=[a,b];if(x==='troca')[LB.a,LB.b,LB.ref]=[...LB.ref,[a,b]];if(x[0]==='m'&&x[1]==='-')LB.modo=x.slice(2);if(x.startsWith('ir-'))[LB.a,LB.b]=x.split('-').slice(1).map(Number);
+  if(LB.corte>=LB.a)LB.corte=0;snd(x==='gira'?'lift0':'tap');lab(d+textoLab());if(d)$('labtx').textContent=d+textoLab();const f=$('lab').querySelector(`[data-l="${x}"]:not(:disabled)`)||$('labt');if(document.activeElement!==f)foco(f)};
