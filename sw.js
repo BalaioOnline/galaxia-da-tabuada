@@ -1,0 +1,7 @@
+// Gerado por montar_portatil.py. Guarda o aplicativo inteiro para uso sem internet. Não toca no progresso, que fica no localStorage.
+const CACHE='galaxia-2.4.0-e85cca0236-web',ARQUIVOS=["index.html", "manifest.webmanifest", "icones/icone-192.png", "icones/icone-180.png", "css/fonte.css", "css/base.css", "css/visual.css", "css/acesso.css", "css/familia.css", "js/marca.js", "js/motor.js", "js/economia.js", "js/dados.js", "js/modos.js", "js/desafios.js", "js/arte.js", "js/tabi.js", "js/viloes.js", "js/planetas.js", "js/equipamentos.js", "js/objetos.js", "js/som.js", "js/voz.js", "js/app.js", "js/oficina.js", "js/atividades.js", "js/lab.js", "js/estacao.js", "js/documentos.js", "js/familia.js", "js/acesso.js", "js/responsaveis.js", "js/inicio.js", "icones/icone-512.png", "icones/icone-recortavel-512.png"];
+self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ARQUIVOS.map(a=>new Request(a,{cache:'reload'}))))));
+self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(l=>Promise.all(l.filter(n=>n.startsWith('galaxia-')&&n!==CACHE).map(n=>caches.delete(n)))).then(()=>self.clients.claim())));
+self.addEventListener('message',e=>{if(e.data==='trocar')self.skipWaiting()});
+self.addEventListener('fetch',e=>{if(e.request.method!=='GET'||new URL(e.request.url).origin!==location.origin)return;
+  e.respondWith(caches.open(CACHE).then(c=>c.match(e.request,{ignoreSearch:true}).then(r=>r||(e.request.mode==='navigate'?c.match('index.html'):null)||fetch(e.request))))});
