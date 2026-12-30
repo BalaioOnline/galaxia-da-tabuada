@@ -26,9 +26,9 @@ function extenso(n,fem){let s;if(n>=1000){const m=n/1000|0,r=n%1000;s=(m>1?exten
   return fem?s.replace(/\bum$/,'uma').replace(/\bdois$/,'duas').replace(/entos\b/g,'entas'):s}
 const SINAL={'×':'vezes','÷':'dividido por','=':'é igual a','+':'mais','−':'menos'};
 // Lê contas dentro de frases: "5 × 7 = 35" vira "cinco vezes sete é igual a trinta e cinco"
-const FEM='fileiras|atividades|contas|perguntas|dezenas|unidades|estrelas|naves|estações|caixas|flores|mesas|crianças|tocas|figurinhas|páginas|cadeiras|bandejas|fitas|laranjas|rodadas|peças|horas|semanas|voltas|partes|pessoas|equipes|prateleiras|sacolas|moedas|revistas|árvores|janelas|respostas|opções|fatias|pizzas|folhas|fases|missões|dicas|tabuadas|divisões|histórias|medalhas|patentes|coleções|bandeiras|armaduras|estratégias|sessões|vezes|verificações|consolidadas|firmes|conquistadas|etapas|combinações|linhas|colunas|estantes|bolas|balas|frutas|maçãs|canetas|cartas|figuras|rodas|patas|asas|luas|cores|notas|palavras|músicas|casas|camas|salas|viagens|jarras|garrafas|xícaras|tampinhas';
+const FEM='fileiras|atividades|contas|perguntas|dezenas|unidades|estrelas|naves|estações|caixas|flores|mesas|crianças|tocas|figurinhas|páginas|cadeiras|bandejas|fitas|laranjas|rodadas|peças|horas|semanas|voltas|partes|pessoas|equipes|prateleiras|sacolas|moedas|revistas|árvores|janelas|respostas|opções|fatias|pizzas|folhas|fases|missões|dicas|tabuadas|divisões|histórias|medalhas|patentes|coleções|bandeiras|armaduras|estratégias|sessões|vezes|verificações|consolidadas|firmes|conquistadas|etapas|combinações|linhas|colunas|estantes|bolas|balas|frutas|maçãs|canetas|cartas|figuras|rodas|patas|asas|luas|cores|notas|palavras|músicas|casas|camas|salas|viagens|jarras|garrafas|xícaras|tampinhas|constelações|perguntinhas|luzes|frotas|dificuldades|vagas|placas|malas|mala|formas|cópias';
 const numFem=new RegExp(`(\\d+)(?= (?:${FEM})(?![a-zà-ú]))`,'g');
-const falaTexto=t=>t.replace(numFem,n=>+n<1e6?extenso(+n,true):n).replace(/[×÷=+−]/g,s=>` ${SINAL[s]} `).replace(/\d+/g,n=>+n<1e6?extenso(+n):n).replace(/\s+/g,' ').replace(/ ([.,?!:])/g,'$1').trim();
+const falaTexto=t=>t.replace(/(^|[,:] )\?(?=[,.]|$)/g,'$1espaço em branco').replace(/([×÷=+−] )\?(?= [×÷=+−])/g,'$1qual número').replace(/\?(?= [×÷=+−] )/g,'qual número').replace(numFem,n=>+n<1e6?extenso(+n,true):n).replace(/[×÷=+−]/g,s=>` ${SINAL[s]} `).replace(/\d+/g,n=>+n<1e6?extenso(+n):n).replace(/\s+/g,' ').replace(/ ([.,?!:])/g,'$1').trim();
 
 // ---------- Superpoderes: estratégias por fator. A dica nunca traz o resultado final.
 const PODER={
@@ -38,13 +38,15 @@ const PODER={
 3:[['r3','Dobro mais um grupo',2,c=>`2 × ${c} = ${2*c}. Junte mais um grupo de ${c}.`,c=>`${2*c} + ${c} = ${3*c}`]],
 4:[['r4','Dobro do dobro',2,c=>`2 × ${c} = ${2*c}. Agora dobre: ${2*c} + ${2*c}.`,c=>`${2*c} + ${2*c} = ${4*c}`]],
 9:[['r9','Dez grupos menos um',9,c=>`10 × ${c} = ${10*c}. Tire um grupo de ${c}.`,c=>`${10*c} − ${c} = ${9*c}`]],
-6:[['r6','Cinco grupos mais um',5,c=>`5 × ${c} = ${5*c}. Junte mais um grupo de ${c}.`,c=>`${5*c} + ${c} = ${6*c}`]],
+6:[['r6','Cinco grupos mais um',5,c=>`5 × ${c} = ${5*c}. Junte mais um grupo de ${c}.`,c=>`${5*c} + ${c} = ${6*c}`],['r6b','Dobro de três grupos',3,c=>`3 × ${c} = ${3*c}. Agora dobre: ${3*c} + ${3*c}.`,c=>`${3*c} + ${3*c} = ${6*c}`]],
 8:[['r8','Dobro de quatro grupos',4,c=>`4 × ${c} = ${4*c}. Agora dobre: ${4*c} + ${4*c}.`,c=>`${4*c} + ${4*c} = ${8*c}`],['r8b','Dez grupos menos dois',0,c=>`10 × ${c} = ${10*c}. Tire dois grupos de ${c}, que são ${2*c}.`,c=>`${10*c} − ${2*c} = ${8*c}`]],
 7:[['r7','Cinco grupos mais dois',5,c=>`5 × ${c} = ${5*c} e 2 × ${c} = ${2*c}. Junte os dois.`,c=>`${5*c} + ${2*c} = ${7*c}`],['r7b','Dez grupos menos três',0,c=>`10 × ${c} = ${10*c}. Tire três grupos de ${c}, que são ${3*c}.`,c=>`${10*c} − ${3*c} = ${7*c}`]]};
 function estrategias(k,pref={}){const[a,b]=k.split('x').map(Number),l=[];
   [10,2,5,9,3,4,6,8,7].forEach(r=>{if(r===a||r===b){const c=r===a?b:a;PODER[r].forEach(([id,nome,cut,d,p],i)=>l.push({id,nome,r,c,cut,dica:d(c),passos:p(c),tot:a*b,v:i}))}});
   return l.sort((x,y)=>x.v-y.v||0).map((e,i)=>({e,i})).sort((x,y)=>(pref[y.e.id]||0)-(pref[x.e.id]||0)||x.i-y.i).map(x=>x.e)}
 
+// Para a pergunta na tela: se um caminho que não precisa virar a conta serve igualmente, ele vem primeiro. 7 × 8 começa por 5 × 8; 8 × 7, por 4 × 7.
+function estrategiasDe(q,pref={}){const l=estrategias(q.k,pref),t=l[0];if([10,2,5,9].includes(t.r)||t.r===q.a)return l;const i=l.findIndex(e=>e.r===q.a&&!e.v);return i>0&&(pref[l[i].id]||0)>=(pref[t.id]||0)?[l[i],...l.slice(0,i),...l.slice(i+1)]:l}
 // ---------- Perguntas
 const Q=(t,a,b,extra={})=>{const tot=a*b;return{t,a,b,tot,ans:t==='div'||t==='fat'?b:t==='divq'||t==='fat2'?a:tot,...extra}};
 const partes=q=>q.t==='est'?[q.a,'×',q.b,'=',null]:({div:[q.tot,'÷',q.a,'=',null],divq:[q.tot,'÷',null,'=',q.b],fat:[q.a,'×',null,'=',q.tot],fat2:[null,'×',q.b,'=',q.tot]}[q.t]||[q.a,q.t==='g'?'grupos de':'×',q.b,'=',null]);
@@ -52,11 +54,17 @@ function falaPergunta(q){if(q.t==='est')return`Qual caminho dá o mesmo que ${ex
   return fim?`Quanto é ${p.slice(0,3).map(w).join(' ')}?`:(p.map(w).join(' ')+'?').replace(/^./,c=>c.toUpperCase())}
 const resolvida=q=>q.t==='est'?`${q.certa} = ${q.tot}`:partes(q).map(x=>x===null?q.ans:x).join(' ');
 // Monta a pergunta a partir dos números: serve para sortear e para recuperar uma missão interrompida
-function gerar(t,r=Math.random){if(t==='g')return montaQ('g',inteiro(2,5,r),inteiro(2,4,r));if(t==='zu'){const z=r()<.5?0:1,n=inteiro(2,9,r);return r()<.5?montaQ('zu',z,n):montaQ('zu',n,z)}
+function gerar(t,r=Math.random){if(t==='g')return montaQ('g',inteiro(2,5,r),inteiro(2,4,r));if(t==='zu'){const z=r()<.5?0:1,n=inteiro(0,9,r);return r()<.5?montaQ('zu',z,n):montaQ('zu',n,z)}
   if(t==='dez')return montaQ('dez',inteiro(2,9,r)*10,inteiro(2,9,r));return montaQ('dois',inteiro(1,4,r)*10+inteiro(1,9,r),inteiro(2,9,r))}
+// Convenção do projeto: o primeiro número diz quantas naves; o segundo, quantos cristais em cada uma.
+// Por isso 1 × 0 é uma nave vazia, e 0 × 3 é nenhuma nave enviada (cada uma levaria 3 cristais).
+const nCri=n=>n===1?'1 cristal':`${n} cristais`,nNav=n=>n===1?'1 nave':`${n} naves`;
+function cenaZU(a,b){return a===0?b?`Nenhuma nave partiu. Cada uma levaria ${nCri(b)}.`:'Nenhuma nave partiu, e elas estariam vazias.':b===0?a===1?'1 nave vazia.':`${a} naves vazias.`:`${nNav(a)} com ${nCri(b)}${a>1?' em cada uma':''}.`}
+// Contagem falada: sempre anuncia o começo e o fim, para o zero nunca parecer uma falha do som
+function contaZU(a,b){return`Começa a contagem. ${a?Array.from({length:a},(_,i)=>`Nave ${i+1}: ${b?nCri(b):'vazia'}.`).join(' '):'Nenhuma nave partiu.'} Fim da contagem.`}
 function montaQ(t,a,b){
   if(t==='g')return Q('g',a,b,{dica:`Some por grupo: ${Array(a).fill(b).join(' + ')}.`,passos:`${Array(a).fill(b).join(' + ')} = ${a*b}`});
-  if(t==='zu'){const v=a<2,z=v?a:b,n=v?b:a;return Q('zu',a,b,{dica:z?`Um grupo de ${n}, ou ${n} grupos de 1: a quantidade não muda.`:`Pense em ${n} caixas vazias. Quantos foguetes há dentro delas?`,passos:z?`Vezes 1, o número continua igual: ${n}`:'Vezes 0, o resultado é sempre 0'})}
+  if(t==='zu')return Q('zu',a,b,{dica:`${cenaZU(a,b)} ${a===0?'Quantos cristais viajaram?':b===0?'Quantos cristais há dentro?':a===1?'Quantos cristais há nessa única nave?':'Conte um cristal por nave.'}`,passos:!a||!b?`${a===0?'Sem nenhuma nave':'Com naves vazias'}, nenhum cristal: ${a} × ${b} = 0`:a===1?`Um grupo de ${b} é ${b}: 1 × ${b} = ${b}`:`${a} grupos de 1 são ${a}: ${a} × 1 = ${a}`});
   if(t==='dez'){const d=a/10;return Q('dez',d*10,b,{dica:`${d} × ${b} = ${d*b}. São ${d*b} dezenas: ponha um zero no fim.`,passos:`${d*b} dezenas = ${d*b*10}`})}
   const u=a%10,d=a-u;return Q('dois',d+u,b,{dica:`Separe: ${d} × ${b} = ${d*b} e ${u} × ${b} = ${u*b}. Junte os dois.`,passos:`${d*b} + ${u*b} = ${(d+u)*b}`})}
 const quadrada=k=>k.split('x')[0]===k.split('x')[1];
@@ -68,8 +76,11 @@ function pergunta(S,k,fase,{simples=false,r=Math.random}={}){let[a,b]=k.split('x
   if(falta>=0){if(falta)[a,b]=[b,a]}else if(f?.o){const x=f.o[0]-f.o[2];if(x>0||(x===0&&r()<.5))[a,b]=[b,a]}else if(r()<.5)[a,b]=[b,a];
   let t='mul';if(!simples&&falta<0&&st>=2){const s=r();if(fase>4&&s<.35)t=r()<.6?'div':'divq';else if(fase>7&&s<.65)t=r()<.5?'fat':'fat2'}
   return Q(t,a,b,{k})}
-function alternativas(q,n=4,r=Math.random){const s=new Set([q.ans]),t=q.ans,c=q.t==='mul'||q.t==='g'?[t+q.b,t-q.b,t+q.a,t-q.a,t+1,t-1]:[t+1,t-1,t+2,t-2];
-  for(const x of [...c].sort(()=>r()-.5).concat(t+3,t+4,t+5,t+6))if(s.size<n&&x>=(q.t==='zu'?0:1))s.add(x);return[...s].sort((x,y)=>x-y)}
+// Mistura sem preferência por nenhuma posição
+const embaralha=(l,r=Math.random)=>{const z=[...l];for(let i=z.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[z[i],z[j]]=[z[j],z[i]]}return z};
+// Primeiro, respostas que nascem de erros comuns: esquecer ou acrescentar um grupo, conta vizinha e somar os fatores. Depois, números próximos.
+function alternativas(q,n=4,r=Math.random){const s=new Set([q.ans]),t=q.ans,c=q.t==='mul'||q.t==='g'?[...new Set([t+q.b,t-q.b,t+q.a,t-q.a,q.a+q.b])]:q.t==='zu'?[q.a+q.b,Math.max(q.a,q.b),q.a+q.b+1,1,0]:[t+1,t-1,t+2,t-2];
+  for(const x of [...embaralha(c,r),t+1,t-1,t+2,t+3,t+4,t+5])if(s.size<n&&x>=(q.t==='zu'?0:1))s.add(x);return q.t==='zu'?embaralha([...s],r):[...s].sort((x,y)=>x-y)}
 // Hipóteses sobre o erro. São pistas para escolher a ajuda, não diagnósticos.
 // Cada hipótese prevê que resposta a criança daria. Uma resposta pode combinar com várias.
 const PREVE={soma:(a,b)=>[a+b],faltou:(a,b)=>[a*b-b],sobrou:(a,b)=>[a*b+b],vizinha:(a,b)=>[a*b-a,a*b+a],invertido:(a,b)=>a*b>11?[+[...String(a*b)].reverse().join('')]:[],dezena:(a,b)=>a%10===0?[a*b/10]:[],contagem:(a,b)=>[a*b-1,a*b+1,a*b-2,a*b+2]};
@@ -94,53 +105,63 @@ const PROBLEMAS=[
 ['PRB-01','mul',(a,b)=>`Cada nave leva ${b} astronautas. ${a} naves vão partir. Quantos astronautas vão viajar?`],
 ['PRB-02','mul',(a,b)=>`A sala de comando tem ${a} fileiras. Em cada fileira há ${b} cadeiras. Quantas cadeiras há na sala?`],
 ['PRB-03','mul',(a,b)=>`${HEROI} lê ${b} páginas por dia. Quantas páginas ele lê em ${a} dias?`],
-['PRB-04','mul',(a,b)=>`Um pacote de figurinhas custa ${b} reais. Quanto custam ${a} pacotes iguais?`],
-['PRB-05','mul',(a,b)=>`Cada fita tem ${b} metros. Bia usou ${a} fitas inteiras. Quantos metros de fita ela usou?`],
+['PRB-04','mul',(a,b)=>`Cada peça da nave custa ${b} moedas espaciais. Quantas moedas custam ${a} peças iguais?`],
+['PRB-05','mul',(a,b)=>`Cada cabo da estação tem ${b} metros. Bia usou ${a} cabos inteiros. Quantos metros de cabo ela usou?`],
 ['PRB-06','mul',(a,b)=>`Léo tem ${b} cristais. Ana tem ${a} vezes essa quantidade. Quantos cristais Ana tem?`],
-['PRB-07','mul',(a,b)=>`No refeitório há ${a} mesas. Em cada mesa cabem ${b} pessoas. Quantas pessoas cabem no total?`],
+['PRB-07','mul',(a,b)=>`No refeitório da estação há ${a} mesas. Em cada mesa cabem ${b} astronautas. Quantos astronautas cabem ao todo?`],
 ['PRB-08','mul',(a,b)=>`A estação dá ${b} voltas no planeta por dia. Quantas voltas ela dá em ${a} dias?`],
-['PRB-09','mul',(a,b)=>`Glub plantou ${a} canteiros com ${b} flores em cada um. Quantas flores ele plantou?`],
-['PRB-10','mul',(a,b)=>`O prédio tem ${a} andares. Cada andar tem ${b} janelas. Quantas janelas o prédio tem?`],
-['PRB-11','mul',(a,b)=>`A receita pede ${b} laranjas para uma jarra de suco. Quantas laranjas são usadas em ${a} jarras?`],
-['PRB-12','div',(a,b)=>`${a*b} livros serão guardados em ${a} caixas, com a mesma quantidade em cada uma. Quantos livros vão em cada caixa?`],
-['PRB-13','div',(a,b)=>`${a} amigos repartiram ${a*b} moedas em partes iguais. Quantas moedas cada um recebeu?`],
+['PRB-09','mul',(a,b)=>`Glub carregou ${a} naves com ${b} cristais em cada uma. Quantos cristais ele carregou?`],
+['PRB-10','mul',(a,b)=>`A torre de lançamento tem ${a} andares. Cada andar tem ${b} janelas. Quantas janelas a torre tem?`],
+['PRB-11','mul',(a,b)=>`Cada viagem à Lua gasta ${b} cristais de energia. Quantos cristais são gastos em ${a} viagens?`],
+['PRB-12','div',(a,b)=>`${a*b} livros serão guardados em ${a} naves, com a mesma quantidade em cada uma. Quantos livros vão em cada nave?`],
+['PRB-13','div',(a,b)=>`${a} astronautas repartiram ${a*b} cristais em partes iguais. Quantos cristais cada um recebeu?`],
 ['PRB-14','div',(a,b)=>`${HEROI} andou ${a*b} metros em ${a} minutos, sempre na mesma velocidade. Quantos metros ele andou por minuto?`],
-['PRB-15','div',(a,b)=>`A professora formou ${a} equipes iguais com ${a*b} crianças. Quantas crianças ficaram em cada equipe?`],
-['PRB-16','div',(a,b)=>`${a} ingressos iguais custam ${a*b} reais. Quanto custa cada ingresso?`],
+['PRB-15','div',(a,b)=>`A comandante formou ${a} equipes iguais com ${a*b} astronautas. Quantos astronautas ficaram em cada equipe?`],
+['PRB-16','div',(a,b)=>`${a} capacetes iguais custam ${a*b} moedas espaciais. Quantas moedas custa cada capacete?`],
 ['PRB-17','divq',(a,b)=>`Há ${a*b} astronautas. Cada nave leva ${b}. Quantas naves são necessárias para levar todos?`],
-['PRB-18','divq',(a,b)=>`Bip tem ${a*b} estrelas. Ele guarda ${b} estrelas em cada pote. Quantos potes ele enche?`],
-['PRB-19','divq',(a,b)=>`Uma corda de ${a*b} metros foi cortada em pedaços de ${b} metros. Quantos pedaços foram feitos?`],
+['PRB-18','divq',(a,b)=>`Bip tem ${a*b} estrelas. Cada nave leva ${b} estrelas. Quantas naves são necessárias?`],
+['PRB-19','divq',(a,b)=>`Um cabo de ${a*b} metros foi cortado em pedaços de ${b} metros. Quantos pedaços foram feitos?`],
 ['PRB-20','divq',(a,b)=>`Um livro tem ${a*b} páginas. Lia lê ${b} páginas por dia. Em quantos dias ela termina o livro?`],
-// Comparação em três passos: caixas à vista, caixas iguais às do amigo e, por fim, "vezes essa quantidade" (PRB-06)
-['PRB-21','mul',(a,b)=>`Cada caixa tem ${b} cristais. Ana juntou ${a} caixas. Quantos cristais Ana tem?`],
-['PRB-22','mul',(a,b)=>`Léo tem uma caixa com ${b} cristais. Ana tem ${a} caixas iguais à de Léo. Quantos cristais Ana tem?`]];
-const ANTES={'PRB-22':'PRB-21','PRB-06':'PRB-22'}; // só aparece depois de resolver a versão anterior sozinho
+// Comparação em três passos: naves à vista, naves iguais às do amigo e, por fim, "vezes essa quantidade" (PRB-06)
+['PRB-21','mul',(a,b)=>`Cada nave tem ${b} cristais. Ana juntou ${a} naves. Quantos cristais Ana tem?`],
+['PRB-22','mul',(a,b)=>`Léo tem uma nave com ${b} cristais. Ana tem ${a} naves iguais à de Léo. Quantos cristais Ana tem?`],
+// 2.5: organização retangular e combinação (cada item de um lado com cada item do outro)
+['PRB-23','mul',(a,b)=>`O painel solar da estação tem ${a} linhas, com ${b} placas em cada linha. Quantas placas o painel tem?`],
+['PRB-24','mul',(a,b)=>`O ${HEROI} tem ${a} capacetes e ${b} armaduras. Ele usa um capacete e uma armadura de cada vez. Quantos visuais diferentes ele pode montar?`],
+['PRB-25','mul',(a,b)=>`De Duplon a Tríade há ${a} portais. De Tríade a Supernova há ${b} portais. De quantos jeitos dá para ir de Duplon a Supernova passando por Tríade?`]];
+const ANTES={'PRB-22':'PRB-21','PRB-06':'PRB-22','PRB-24':'PRB-23','PRB-25':'PRB-24'}; // só aparece depois de resolver a versão anterior sozinho
 function problema(k,r=Math.random,evitar=null,feitos=null){let[a,b]=k.split('x').map(Number);if(r()<.5)[a,b]=[b,a];const s=r(),t=s<.55?'mul':s<.78?'div':'divq',[id,,f]=sorte(PROBLEMAS.filter(p=>p[1]===t&&p[0]!==evitar&&(!ANTES[p[0]]||feitos?.[ANTES[p[0]]])),r);return Q(t,a,b,{k,pro:1,id,enun:f(a,b)})}
 
 // ---------- Dicas em etapas curtas. Cada etapa: texto e desenho {r,c,corte,parte,sobra}. Nenhuma mostra o resultado final.
-// mais: etapa extra, só para quem pedir. A versão curta tem de 2 a 4 etapas. inv: a criança já acertou a outra ordem.
+// A versão curta tem três ajudas: uma pergunta para pensar, uma estratégia e só então o desenho. mais: etapa extra, só para quem pedir. inv: a criança já acertou a outra ordem.
 function etapas(q,e,inv=false){const l=[],v=(txt,r,c,x={})=>l.push({txt,vis:r?{r,c,...x}:null}),mais=()=>l.at(-1).mais=true;
   if(q.t==='est'){v('Os dois números de grupos precisam formar 7.');v('Veja cada caminho: quantos grupos há de cada lado do sinal?');return l}
-  if(q.t==='g'){v(`São ${q.a} grupos com ${q.b} em cada.`,q.a,q.b);v(`Conte de ${q.b} em ${q.b}. Comece assim: ${q.b}, ${2*q.b}...`,q.a,q.b);return l}
+  if(q.t==='g'){v('Quantas naves há? Quantos cristais em cada uma?',q.a,q.b);v(`São ${q.a} grupos com ${q.b} em cada.`,q.a,q.b);v(`Conte de ${q.b} em ${q.b}. Comece assim: ${q.b}, ${2*q.b}...`,q.a,q.b);return l}
   if(q.t==='zu'){v(q.dica);return l}
-  if(q.t==='dez'){const d=q.a/10;v(`${q.a} são ${d} dezenas.`);v(`Primeiro, ${d} × ${q.b} = ${d*q.b}.`);v(`São ${d*q.b} dezenas. Que número é esse?`);return l}
-  if(q.t==='dois'){const d=q.a-q.a%10,u=q.a%10;v(`Separe ${q.a} em ${d} + ${u}.`);v(`Primeiro, ${d} × ${q.b} = ${d*q.b}.`);v(`Depois, ${u} × ${q.b} = ${u*q.b}.`);v(`Quanto é ${d*q.b} + ${u*q.b}?`);return l}
-  if(!ehMul(q)){const g=q.t==='div'||q.t==='fat',x=g?q.a:q.b;v(g?`${q.tot} foram separados em ${q.a} grupos iguais.`:`${q.tot} foram separados em grupos de ${q.b}.`);v(`Pense na multiplicação: ${x} vezes quanto dá ${q.tot}?`);const p=Math.min(5,q.ans-1);v(`${x} × ${p} = ${x*p}. Ainda não chegou a ${q.tot}. Continue daí.`);return l}
+  if(q.t==='dez'){const d=q.a/10;v(`Você lembra quanto é ${d} × ${q.b}?`);v(`${q.a} são ${d} dezenas. Então são ${d} × ${q.b} dezenas.`);v(`${d} × ${q.b} = ${d*q.b}. São ${d*q.b} dezenas. Que número é esse?`);return l}
+  if(q.t==='dois'){const d=q.a-q.a%10,u=q.a%10;v(`${q.a} é ${d} + ${u}. Você lembra quanto é ${d} × ${q.b}?`);v(`Agora precisamos também de ${u} × ${q.b}.`);v(`${d} × ${q.b} = ${d*q.b} e ${u} × ${q.b} = ${u*q.b}. Quanto dá juntando?`);return l}
+  if(!ehMul(q)){const g=q.t==='div'||q.t==='fat',x=g?q.a:q.b,p=Math.min(5,q.ans-1);v(`Pense na multiplicação: ${x} vezes quanto dá ${q.tot}?`);v(g?`São ${q.a} grupos iguais. Descubra quantos há em cada um.`:`Cada grupo tem ${q.b}. Descubra quantos grupos há.`);v(`${x} × ${p} = ${x*p}. Ainda não chegou a ${q.tot}. Continue daí.`,...(g?[x,p]:[p,x]));return l}
   const{r,c}=e,dez=/^r(9|8b|7b)$/.test(e.id);
   if(inv){v('Você se lembra de uma conta parecida que já resolveu? Experimente virar os grupos.',q.a,q.b);v(`Você já acertou ${q.b} × ${q.a}. Virar os grupos não muda o total.`,q.b,q.a)}
-  const ini=l.length;v(`Vamos descobrir ${q.a} × ${q.b}. São ${q.a} grupos de ${q.b}.`,q.a,q.b);if(q.a!==r)mais();
+  const ini=l.length,vira=q.a!==r?`Virar a conta não muda o total: pense em ${r} × ${c}. `:'';
+  // 1. pergunta para pensar; 2. estratégia; 3. desenho separado em partes. Nas três, falta sempre a última conta.
+  {const p=e.cut,o=r-p,ap=e.id==='r5'||dez?10:e.id==='r2'||e.id==='r10'?0:p;
+    v(vira+(ap?`Você lembra quanto é ${ap} × ${c}?`:e.id==='r2'?`Você lembra qual é o dobro de ${c}?`:`Quantas dezenas são 10 grupos de ${c}?`));
+    v(e.id==='r2'?`O dobro é juntar duas partes iguais: ${c} e ${c}.`:e.id==='r10'?`São ${c} dezenas. Conte de 10 em 10.`:e.id==='r5'?`5 grupos são a metade de 10 grupos. 10 × ${c} = ${10*c}.`:dez?`10 × ${c} = ${10*c}. Agora tire ${10-r>1?`${10-r} grupos`:'um grupo'} de ${c}.`:p===o?`${p} × ${c} = ${p*c}. A outra metade é igual: basta dobrar.`:`${p} × ${c} = ${p*c}. Agora precisamos de mais ${o>1?`${o} grupos`:'um grupo'} de ${c}.`);
+    if(e.id==='r2')v(`Veja os dois grupos: ${c} + ${c}.`,2,c,{corte:1});else if(e.id==='r10')v('Veja os 10 grupos. Cada coluna tem 10.',10,c);else if(e.id==='r5')v(`Veja 10 grupos partidos ao meio. Quanto é a metade de ${10*c}?`,10,c,{corte:5,parte:0});else if(dez)v(`Veja os grupos: 10 × ${c} − ${10-r} × ${c}. Quanto é ${10*c} − ${(10-r)*c}?`,10,c,{sobra:r});else v(`Veja os grupos: ${p} × ${c} + ${o} × ${c}. Quanto é ${p*c} + ${o*c}?`,r,c,{corte:p})}
+  const det=l.length;v(`Vamos descobrir ${q.a} × ${q.b}. São ${q.a} grupos de ${q.b}.`,q.a,q.b);if(q.a!==r)mais();
   if(q.a!==r)v(`Podemos virar a conta. Agora são ${r} grupos de ${c}.`,r,c);
   if(e.id==='r2'){v('Temos duas partes iguais.',2,c,{corte:1});v(`Quanto é ${c} + ${c}?`,2,c,{corte:1})}
   else if(e.id==='r10'){v(`10 grupos de ${c} são ${c} dezenas.`,10,c);v(`Que número tem ${c} dezenas?`,10,c)}
   else if(e.id==='r5'){v(`Imagine 10 grupos de ${c}. São ${10*c}.`,10,c);v(`5 grupos são a metade de 10 grupos.`,10,c,{corte:5,parte:0});mais();v(`Quanto é a metade de ${10*c}?`,5,c)}
   else if(dez){const f=10-r;v(`Vamos completar 10 grupos. Faltam ${f}.`,10,c,{sobra:r});mais();v(`10 × ${c} = ${10*c}.`,10,c);v(f>1?`Agora tire os ${f} grupos a mais: ${f} × ${c} = ${f*c}.`:`Agora tire o grupo a mais: ${c}.`,10,c,{sobra:r});v(`Quanto é ${10*c} − ${f*c}?`,r,c)}
   else{const p=e.cut,o=r-p;v(p===o?'Vamos separar em duas partes iguais.':`Vamos separar em ${p} grupos e mais ${o}.`,r,c,{corte:p});if(p!==o)mais();v(`${p} × ${c} = ${p*c}.`,r,c,{corte:p,parte:0});if(p===o)v(`A outra parte é igual. Quanto é ${p*c} + ${p*c}?`,r,c,{corte:p});else{v(o>1?`${o} × ${c} = ${o*c}.`:`Falta 1 grupo de ${c}.`,r,c,{corte:p,parte:1});v(`Quanto é ${p*c} + ${o*c}?`,r,c,{corte:p})}}
-  if(inv)l.forEach((x,i)=>{if(i>=ini)x.mais=true});return l}
+  l.forEach((x,i)=>{if(i>=det||inv&&i>=ini)x.mais=true});return l}
 // Escolher um caminho que dá o mesmo resultado
 // Valor de uma conta escrita com ×, + e −. Só aceita números e sinais.
 function valorDe(t){if(typeof t!=='string'||!/^\d{1,3}(?: [×+−] \d{1,3}){0,5}$/.test(t))return NaN;const p=t.split(' ');let s=0,sinal=1,v=+p[0];for(let i=1;i<p.length;i+=2){const n=+p[i+1];if(p[i]==='×')v*=n;else{s+=sinal*v;sinal=p[i]==='+'?1:-1;v=n}}return s+sinal*v}
 function montaEst(c,ops){const i=ops.findIndex(o=>valorDe(o)===7*c),certa=ops[i],m=certa?.includes('−');return{t:'est',a:7,b:c,k:chave(7,c),tot:7*c,ans:i,ops,certa,dica:'Os grupos precisam somar 7. Confira: quantos grupos há em cada caminho?',passos:`${certa} = ${m?`${10*c} − ${3*c}`:`${5*c} + ${2*c}`} = ${7*c}`}}
-function perguntaEstrategia(k,r=Math.random){const e=estrategias(k).filter(x=>x.r===7&&x.c!==7||k==='7x7'),x=sorte(e.length?e:estrategias(k),r),c=x.c,certa=x.v?`10 × ${c} − 3 × ${c}`:`5 × ${c} + 2 × ${c}`,ruins=[`5 × ${c} + 3 × ${c}`,`5 × ${c} + 2`,`10 × ${c} − 2 × ${c}`,`7 + ${c}`],ops=[certa,...ruins.sort(()=>r()-.5).slice(0,2)].sort(()=>r()-.5);
+function perguntaEstrategia(k,r=Math.random){const e=estrategias(k).filter(x=>x.r===7&&x.c!==7||k==='7x7'),x=sorte(e.length?e:estrategias(k),r),c=x.c,certa=x.v?`10 × ${c} − 3 × ${c}`:`5 × ${c} + 2 × ${c}`,ruins=[`5 × ${c} + 3 × ${c}`,`5 × ${c} + 2`,`10 × ${c} − 2 × ${c}`,`7 + ${c}`],ops=embaralha([certa,...embaralha(ruins,r).slice(0,2)],r);
   return montaEst(c,ops)}
 // ---------- Registro e revisão espaçada
 // st: estágio atual. pk: maior nível já conquistado (nunca diminui). uo: último resultado em cada ordem (1 certo, -1 não, 0 não visto)
@@ -238,6 +259,11 @@ function fimDiag(S,D){const v=D.l.filter(x=>x.k),certo=v.filter(x=>x.ok);let p=1
 
 // ---------- Indicadores anônimos para validação futura: sem apelido e sem data de nascimento
 const pct=v=>v[0]?Math.round(v[1]/v[0]*100):null;
+// ---------- Como você pensou? A criança escolhe. Não há resposta certa nem prêmio.
+const PENSOU=[['contei','Contei os cristais','Contar funciona! Na próxima, experimente pular de grupo em grupo.'],['somei','Somei os grupos','Somar os grupos mostra o que a conta quer dizer.'],['dobro','Usei o dobro','O dobro é um ótimo atalho!'],['conhecida','Usei uma conta que já conhecia','Uma conta ajuda a outra. Boa ideia!'],['lembrei','Lembrei da resposta','Essa conta já mora na sua memória!'],['outro','Descobri de outro jeito','Que legal! Conte seu jeito para alguém.']],REPENSOU=/^(contei|somei|dobro|conhecida|lembrei|outro)$/;
+const CADAPENSOU=6; // pergunta no máximo uma vez a cada 6 respostas
+const podePensar=S=>S.n>=CADAPENSOU&&S.n-(S.ne||0)>=CADAPENSOU;
+function registrarPensou(S,k,id,d=hoje()){if(!PENSOU.some(p=>p[0]===id))return false;(S.ep||={})[id]=(S.ep[id]||0)+1;const h=dia(S,d);(h.ep||={})[id]=(h.ep[id]||0)+1;if(S.f[k])S.f[k].ep=id;return true}
 function indicadores(S){const soma={},ord=[0,0],dv=[0,0],es=[0,0],tb={};let nc=0,q=0;for(const k of FACTS){const f=S.f[k];if(!f)continue;for(const[i,v]of Object.entries(f.rv||{})){const t=soma[i]||=[0,0];t[0]+=v[0];t[1]+=v[1]}ord[0]+=f.o[0]+f.o[2];ord[1]+=f.o[1]+f.o[3];dv[0]+=f.dv[0];dv[1]+=f.dv[1];es[0]+=f.es[0];es[1]+=f.es[1];if(f.nc){nc+=f.nc;q++}}
   for(const t of ORD)tb[t]=tabela(t).reduce((s,k)=>s+(S.f[k]?.er||0),0);const r=resumo(S),tot=r.ok+r.aj+r.er;
   return{versao:VERSAO,respostas:tot,dias:r.dias,minutos:r.min,firmes:r.firmes,consolidadas:r.consolidadas,conquistadas:r.conquistadas,dependencia_de_dicas_pct:tot?Math.round(r.aj/tot*100):null,retencao_por_intervalo_dias:Object.fromEntries(Object.entries(soma).map(([i,v])=>[i,{tentativas:v[0],acerto_pct:pct(v)}])),retencao_apos_ausencia:Object.fromEntries(Object.entries(S.pv||{}).map(([i,v])=>[i+' dias ou mais',{respostas:v[0],acerto_pct:pct(v)}])),respostas_ate_consolidar:q?Math.round(nc/q*10)/10:null,acerto_multiplicacao_pct:pct(ord),acerto_divisao_pct:pct(dv),acerto_numero_escondido_pct:pct(es),erros_por_tabuada:tb,uso:S.ux||{},missoes:S.r,atividades_extras:S.px||0,professor:S.pf||{}}}

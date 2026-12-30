@@ -23,7 +23,12 @@ const objetivo=S=>{const id=S.des[0];return id?{p:PECAS[id],falta:Math.max(0,PEC
 function favoritar(S,i){if(i<0||i>4)return false;S.fav[i]={eq:{...S.eq},h:S.h};for(let j=0;j<5;j++)S.fav[j]??=null;return true}
 function usarFavorito(S,i){const f=S.fav[i];if(!f)return false;S.eq=Object.fromEntries(Object.entries(f.eq).filter(([e,c])=>tem(S,c+'-'+e)));S.h=S.own.includes(f.h)?f.h:0;return true}
 // Níveis do Tabitron: pelo histórico de contas conquistadas, então nunca diminuem
-const NIVEISTABI=['Iniciante','Aprendiz','Explorador','Aventureiro','Guardião','Comandante','Estelar','Galáctico','Supremo','Lendário'],nivelTabi=S=>Math.min(10,1+Math.floor(conquistadas(S)/5));
+// Três formas (capa da Prova 02). De qual nível cada uma começa: PROPOSTA, à espera da aprovação do Anderson. Mude só aqui.
+// Nível 5 = 20 contas conquistadas. Nível 9 = 40 contas conquistadas. Nada disso se compra, e nenhuma forma se perde.
+const FORMAS=[['Explorador',1,'Corpo branco e simples, antena dourada em forma de X e uma estrela no peito.'],['Guardião',5,'Armadura azul com bordas douradas, capacete com aletas, propulsores nas costas e um núcleo de energia no peito.'],['Comandante Galáctico',9,'Corpo maior, armadura azul e dourada, coroa com penacho vermelho, capa vermelha, ombreiras em forma de sol e um anel de energia em volta.']];
+const formaDe=nv=>FORMAS.filter(f=>nv>=f[1]).length,formaVista=S=>formaDe(S.nvv||nivelTabi(S));
+// Os nomes dos níveis seguem as formas. Até a 2.5 havia dez nomes, e dois deles repetiam os das formas em outra ordem.
+const NIVEISTABI=Array.from({length:10},(_,i)=>FORMAS[formaDe(i+1)-1][0]),nivelTabi=S=>Math.min(10,1+Math.floor(conquistadas(S)/5));
 // Prêmios por resposta. Cada bônus de domínio e de planeta sai uma única vez (S.rec e S.pl)
 function premiar(S,q,res,r,trio){let g=res==='ok'?(q.t==='est'?GANHOS.estrategia:GANHOS.sozinho+(trio?GANHOS.trio:0)):res==='aj'?GANHOS.ajuda:0;const x=[];
   if(q.k&&r?.subiu&&r.nivel===3&&!S.rec.includes(q.k)){S.rec.push(q.k);g+=GANHOS.dominar;x.push('dominou')}
@@ -36,7 +41,7 @@ const MAXPG=4000,raizId=id=>id.split('-')[0],ordemDe=id=>/^n[0-9a-z]{1,8}(-|$)/.
 const novoIdS=S=>'n'+(S.seq=(S.seq||0)+1).toString(36);
 const pago=(S,id)=>{if(S.pg.includes(id))return true;if(S.ab?.includes(raizId(id)))return false;const o=ordemDe(id),t=criadoEm(id);return o!==null?o<=(S.pgs||0):t!==null&&t<=(S.pgt||0)};
 // Registra como aberta. Quem já foi pago não reabre.
-const abrirId=(S,id)=>{if(id&&!pago(S,id)&&!(S.ab||=[]).includes(id))S.ab=[id,...S.ab].slice(0,8)},fecharId=(S,id)=>{S.ab=(S.ab||[]).filter(x=>x!==id)};
+const abrirId=(S,id)=>{if(id&&!pago(S,id)&&!(S.ab||=[]).includes(id))S.ab=[id,...S.ab].slice(0,40)},fecharId=(S,id)=>{S.ab=(S.ab||[]).filter(x=>x!==id)};
 function recibo(S,id){S.pg=[id,...S.pg];if(id===raizId(id))fecharId(S,id);
   while(S.pg.length>MAXPG){let i=S.pg.length-1;while(i>0&&S.ab?.includes(raizId(S.pg[i])))i--;const[x]=S.pg.splice(i,1),o=ordemDe(x);if(o!==null)S.pgs=Math.max(S.pgs||0,o);else S.pgt=Math.max(S.pgt||0,criadoEm(x)||0)}}
 function premiarMissao(S,fase,velha,id='r'+S.r,min=5){if(pago(S,id))return{g:0,planetas:[],novas:[],repetida:true};recibo(S,id);
@@ -65,7 +70,7 @@ const tetoCristais=S=>Math.max(0,2000+12*S.n+45*missoesFeitas(S)+5*(S.pc||0)-gas
 // Limpa e confere a coerência. avisos recebe uma frase para cada coisa que precisou ser corrigida.
 function limpaEcon(s,o,avisos=[]){const l=(x,f,n=99)=>[...new Set(Array.isArray(x)?x:[])].filter(f).slice(0,n);
   for(const k of FACTS){const f=s.f[k];if(!f)continue;if(f.n<1&&(f.pk>2||f.st>1)){f.pk=Math.min(f.pk,2);f.st=Math.min(f.st,1);avisos.push(`${k.replace('x',' × ')} estava como conquistada sem nenhuma resposta registrada. Vai ser conferida no jogo.`)}else f.pk=Math.max(f.pk,f.st>=0?nivelDe(f.st):0)}
-  s.px=Math.round(num(o.px,0,1e5,0));s.pc=Math.round(num(o.pc,0,1e6,0));s.pg=l(o.pg,i=>typeof i==='string'&&/^[\w-]{1,40}$/.test(i),MAXPG);s.pgt=num(o.pgt,0,4e12,0);s.seq=Math.round(num(o.seq,0,1e9,0));s.pgs=Math.round(num(o.pgs,0,s.seq,0));s.ab=l(o.ab,i=>typeof i==='string'&&/^\w{1,30}$/.test(i)&&!s.pg.includes(i),8);for(const i of s.pg)s.seq=Math.max(s.seq,ordemDe(i)||0);
+  s.px=Math.round(num(o.px,0,1e5,0));s.pc=Math.round(num(o.pc,0,1e6,0));s.pg=l(o.pg,i=>typeof i==='string'&&/^[\w-]{1,40}$/.test(i),MAXPG);s.pgt=num(o.pgt,0,4e12,0);s.seq=Math.round(num(o.seq,0,1e9,0));s.pgs=Math.round(num(o.pgs,0,s.seq,0));s.ab=l(o.ab,i=>typeof i==='string'&&/^\w{1,30}$/.test(i)&&!s.pg.includes(i),40);for(const i of s.pg)s.seq=Math.max(s.seq,ordemDe(i)||0);
   s.inv=l(o.inv,i=>!!PECAS[i]);for(const t of['saber','fusao']){const ruins=s.inv.filter(i=>PECAS[i].origem===t&&!mereceu(s,i));if(ruins.length){s.inv=s.inv.filter(i=>!ruins.includes(i));avisos.push(...ruins.map(i=>`${PECAS[i].nome}: retirada, porque ${t==='saber'?'a tabuada ainda não foi conquistada':'faltam as armaduras que a formam'}.`))}}
   s.es=l(o.es,i=>!!modulo(i)&&(modulo(i)[2]!=='p'||PATENTES[modulo(i)[3]][1]<=missoesFeitas(s))&&(modulo(i)[2]!=='k'||conquistadas(s)>=modulo(i)[3]));s.bc=Math.round(num(o.bc,0,4,0));s.comp=Math.round(num(o.comp,-1,11,-1));if(s.comp>=s.r)s.comp=-1;
   s.des=l(o.des,i=>!!PECAS[i]&&PECAS[i].preco!=null&&!s.inv.includes(i),8);s.pl=l(o.pl,i=>Number.isInteger(i)&&i>0&&i<14);
