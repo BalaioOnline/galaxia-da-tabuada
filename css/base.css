@@ -64,3 +64,4 @@ button:active{transform:translateY(3px)}button:focus-visible,select:focus-visibl
 #lv{display:flex;gap:6px;justify-content:center;width:100%}#lv div{flex:1;opacity:.3;font-size:calc(14px*var(--z));line-height:1.15;transition:.3s}#lv div.on{opacity:1}#lv svg{width:min(62px,100%);height:auto;margin:auto}
 #pick{display:grid;gap:8px;width:100%}#pick button{background:#fff;text-align:left;line-height:1.2;padding:10px 16px}#pick button[aria-pressed=true]{background:var(--sun);outline:4px solid #fff}
 #gn{display:flex;gap:10px;align-items:center}#gn button{flex:1;min-height:54px}#gback{background:#d5ccf5;flex:.5!important}#gnext{background:#e8322d;color:#fff;font-size:calc(20px*var(--z))}
+.cf,.fx,.raios,#fx{pointer-events:none}
