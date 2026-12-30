@@ -1,7 +1,7 @@
-// Atividades além das missões: regras do Professor por um dia, da Caça ao erro e da Missão sonora. Não usa a tela.
+// Atividades além das missões: regras do Ensine o Tabitron (chave prof), da Caça ao erro e da Missão sonora. Não usa a tela.
 const grupos=n=>n===1?'1 grupo':`${n} grupos`;
 const aoContrario=n=>+[...String(n)].reverse().join('');
-// ---------- Professor por um dia. Cada erro tem: resultado que ele daria, como o Tabitron pensou, a causa e os grupos que ele montou.
+// ---------- Ensine o Tabitron. Cada erro tem: resultado que ele daria, como o Tabitron pensou, a causa e os grupos que ele montou.
 const ERROS={
 faltou:{v:(a,b)=>a*b-b,fala:(a,b)=>`Eu juntei ${grupos(a-1)} de ${b}.`,causa:(a,b)=>`Faltou um grupo de ${b}.`,des:(a,b)=>[a-1,b]},
 sobrou:{v:(a,b)=>a*b+b,fala:(a,b)=>`Eu juntei ${grupos(a+1)} de ${b}.`,causa:(a,b)=>`Entrou um grupo de ${b} a mais.`,des:(a,b)=>[a+1,b]},
@@ -50,5 +50,5 @@ function mesmaOrdem(c,causas,caminhos){if(!c)return c;const unico=l=>Array.isArr
   if(unico(caminhos)&&caminhos.length===c.caminhos.length&&caminhos.every(e=>c.caminhos.includes(e)))c.caminhos=caminhos;return c}
 function limpaSessA(s){if(!recente(s)||!cruA[s.m]||!Array.isArray(s.l)||s.l.length!==3)return null;const de=x=>Number.isInteger(x)&&x>1&&x<11;
   const l=s.l.map(c=>{try{return typeof refA!=='undefined'&&refA[s.m]?refA[s.m](c):s.m==='prof'?(de(c[1])&&de(c[2])&&(c[0]==='certo'||ERROS[c[0]])?mesmaOrdem(criaCaso(c[0],c[1],c[2]),c[3],c[4]):null):s.m==='caca'?leCaca(c):s.m==='som'?leSom(...c):de(c[0])&&de(c[1])?{a:c[0],b:c[1]}:null}catch{return null}});
-  if(l.includes(null)||s.m==='fusao'&&PECAS[s.alvo]?.origem!=='fusao')return null;return{m:s.m,id:/^[\w-]{1,30}$/.test(s.id||'')?s.id:idMissao(),l,i:Math.round(num(s.i,0,3,0)),passo:Math.round(num(s.passo,0,4,0)),got:num(s.got,0,99,0),g:Math.round(num(s.g,0,8,0)),p:Math.round(num(s.p,1,8,1)),err:Math.round(num(s.err,0,99,0)),fora:Array.isArray(s.fora)?s.fora.filter(x=>[0,1,2,3].includes(x)).slice(0,3):[],alvo:s.alvo||null,dia:s.dia}}
+  if(l.includes(null)||s.m==='fusao'&&PECAS[s.alvo]?.origem!=='fusao')return null;return{m:s.m,id:/^[\w-]{1,30}$/.test(s.id||'')?s.id:idMissao(),l,i:Math.round(num(s.i,0,3,0)),passo:Math.round(num(s.passo,0,4,0)),got:num(s.got,0,99,0),g:Math.round(num(s.g,0,8,0)),p:Math.round(num(s.p,1,8,1)),mt:s.mt?1:0,err:Math.round(num(s.err,0,99,0)),fora:Array.isArray(s.fora)?s.fora.filter(x=>[0,1,2,3].includes(x)).slice(0,3):[],alvo:s.alvo||null,dia:s.dia}}
 if(typeof module!=='undefined')module.exports={ERROS};
